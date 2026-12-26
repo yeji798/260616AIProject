@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프로그램 검색</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; }
+        body { background-color: #f9f9f9; display: flex; justify-content: center; }
+        
+        .phone-container {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background-color: #ffffff;
+            position: relative;
+            padding: 20px 16px 80px 16px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            overflow-x: hidden;
+        }
+
+        .search-header-form {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .btn-back { text-decoration: none; color: #666; font-size: 20px; cursor: pointer; padding: 4px; }
+        .search-input-wrapper { position: relative; flex-grow: 1; }
+        .search-input {
+            width: 100%; height: 46px; background-color: #F5F5F5; border: 1px solid #EFEFEF;
+            border-radius: 23px; padding: 0 46px 0 20px; font-size: 14px; font-weight: 600;
+            color: #333; outline: none; transition: all 0.2s;
+        }
+        .search-input:focus {
+            background-color: #ffffff; border-color: #FF7657; box-shadow: 0 4px 10px rgba(255, 118, 87, 0.08);
+        }
+        .btn-search-submit {
+            position: absolute; right: 4px; top: 4px; width: 38px; height: 38px;
+            border: none; background: none; color: #FF7657; font-size: 16px; cursor: pointer;
+        }
+
+        .result-meta-text { font-size: 13px; color: #666; margin-bottom: 16px; padding-left: 4px; }
+        .result-meta-text span { color: #FF7657; font-weight: bold; }
+
+        .result-list { display: flex; flex-direction: column; gap: 14px; }
+        
+        .program-card {
+            display: flex; background-color: #ffffff; border: 1px solid #EFEFEF;
+            border-radius: 18px; padding: 12px; text-decoration: none; color: inherit;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02); transition: transform 0.2s;
+        }
+        .program-card:active { transform: scale(0.98); }
+        
+        /* 🚨 [추가] 검색결과용 종료 카드 스타일 */
+        .program-card.ended-program {
+            opacity: 0.55;
+        }
+        
+        .program-img-box {
+            width: 85px; height: 85px; border-radius: 14px; background-color: #F5F5F5;
+            overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 28px;
+        }
+        .program-img-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .program-info { margin-left: 14px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .info-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+        .program-title { font-size: 14px; font-weight: 700; color: #333; line-height: 1.4; word-break: keep-all; }
+        
+        .dday-badge {
+            font-size: 10px; font-weight: 800; background-color: #FFF2EE; color: #FF7657;
+            padding: 2px 7px; border-radius: 8px; white-space: nowrap;
+        }
+        /* 🚨 [추가] 종료 배지 전용 색상 */
+        .ended-program .dday-badge {
+            background-color: #eeeeee;
+            color: #888888;
+        }
+
+        .info-bottom { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: #888; font-weight: 500; margin-top: 6px; }
+        .info-bottom span i { margin-right: 3px; color: #BBB; }
+        .info-bottom .distance { color: #FF7657; font-weight: 600; }
+        .ended-program .info-bottom .distance { color: #888; }
+
+        .empty-result { text-align: center; padding: 80px 0; color: #BBB; }
+        .empty-result i { font-size: 40px; margin-bottom: 14px; color: #EFEFEF; }
+        .empty-result p { font-size: 13px; font-weight: 600; }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; max-width: 420px; height: 65px;
+            background-color: #ffffff; border-top: 1px solid #f0f0f0; display: flex;
+            justify-content: space-around; align-items: center; z-index: 100;
+            padding-bottom: env(safe-area-inset-bottom); margin-left: -16px;
+        }
+        .nav-item { text-align: center; font-size: 11px; color: #BBB; text-decoration: none; flex: 1; }
+        .nav-item.active { color: #FF7657; font-weight: bold; }
+        .nav-icon { font-size: 22px; margin-bottom: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+
+    <form action="{% url 'search' %}" method="GET" class="search-header-form">
+        <a href="/" class="btn-back"><i class="fa-solid fa-chevron-left"></i></a>
+        <div class="search-input-wrapper">
+            <input type="text" name="q" value="{{ query }}" class="search-input" placeholder="프로그램명 또는 장소 검색" autocomplete="off" autofocus>
+            <button type="submit" class="btn-search-submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+    </form>
+
+    {% if query %}
+        <div class="result-meta-text">
+            '<span>{{ query }}</span>' 검색 결과 총 <span>{{ results_count }}</span>건
+        </div>
+
+        {% if results %}
+            <div class="result-list">
+                {% for program in results %}
+                    {% if program.d_day != '종료됨' %}
+                    <a href="{% url 'program_detail' program.id %}" class="program-card" style="text-decoration: none; color: inherit;">
+                        <div class="program-img-box">
+                            {% if program.image %}
+                                <img src="{{ program.image.url }}" alt="{{ program.title }}">
+                            {% else %}🎨{% endif %}
+                        </div>
+                        <div class="program-info">
+                            <div class="info-top">
+                                <span class="program-title">{{ program.title }}</span>
+                                <span class="dday-badge">{{ program.d_day }}</span>
+                            </div>
+                            <div class="info-bottom">
+                                <span><i class="fa-solid fa-location-dot"></i>{{ program.place_name }}</span>
+                                <span><i class="fa-solid fa-child"></i>{{ program.age_display }}</span>
+                                <span class="distance"><i class="fa-solid fa-route"></i>{{ program.distance_display }}</span>
+                            </div>
+                        </div>
+                    </a>
+                    {% endif %}
+                {% endfor %}
+
+                {% for program in results %}
+                    {% if program.d_day == '종료됨' %}
+                    <a href="{% url 'program_detail' program.id %}" class="program-card ended-program" style="text-decoration: none; color: inherit;">
+                        <div class="program-img-box">
+                            {% if program.image %}
+                                <img src="{{ program.image.url }}" alt="{{ program.title }}">
+                            {% else %}🎨{% endif %}
+                        </div>
+                        <div class="program-info">
+                            <div class="info-top">
+                                <span class="program-title" style="color: #888;">{{ program.title }}</span>
+                                <span class="dday-badge">{{ program.d_day }}</span>
+                            </div>
+                            <div class="info-bottom">
+                                <span><i class="fa-solid fa-location-dot"></i>{{ program.place_name }}</span>
+                                <span><i class="fa-solid fa-child"></i>{{ program.age_display }}</span>
+                                <span class="distance"><i class="fa-solid fa-route"></i>{{ program.distance_display }}</span>
+                            </div>
+                        </div>
+                    </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-result">
+                <i class="fa-solid fa-folder-open"></i>
+                <p>일치하는 프로그램이 없습니다.<br>다른 키워드로 검색해 보세요.</p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-result" style="padding-top: 120px;">
+            <i class="fa-solid fa-magnifying-glass" style="color: #FF7657; opacity: 0.2;"></i>
+            <p style="color: #666;">우리 아이를 위한<br>맞춤형 예술 프로그램을 찾아보세요!</p>
+        </div>
+    {% endif %}
+
+    <footer class="bottom-nav">
+        <a href="/" class="nav-item active"><div class="nav-icon">🏠</div><div>홈</div></a>
+        <a href="{% url 'search' %}" class="nav-item active"><div class="nav-icon">🔍</div><div>검색</div></a>
+        <a href="{% url 'roadmap' %}" class="nav-item active"><div class="nav-icon">📈</div><div>성장 로드맵</div></a>
+        <a href="{% url 'mypage' %}" class="nav-item active"><div class="nav-icon">👤</div><div>마이페이지</div></a>
+    </footer>
+
+</div>
+
+</body>
+</html>

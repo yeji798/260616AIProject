@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>알림 설정</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; }
+        body { background-color: #f9f9f9; display: flex; justify-content: center; }
+        
+        .phone-container {
+            width: 100%; max-width: 420px; min-height: 100vh;
+            background-color: #ffffff; position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        /* 헤더 스타일 */
+        .header {
+            display: flex; align-items: center; padding: 20px 16px;
+            border-bottom: 1px solid #f5f5f5; background-color: #fff;
+        }
+        .back-btn { font-size: 18px; color: #333; text-decoration: none; width: 30px; }
+        .header h1 { font-size: 18px; font-weight: 800; color: #111; flex-grow: 1; text-align: center; margin-right: 30px; }
+
+        /* 대시보드 요약 뱃지 */
+        .wishlist-summary {
+            background-color: #FFF2EE; margin: 20px; padding: 16px; 
+            border-radius: 12px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .summary-text { font-size: 13px; color: #555; font-weight: 600; }
+        .summary-text strong { color: #FF7657; }
+        .summary-count { background: #FF7657; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+        /* 리스트 내역 */
+        .setting-list { padding: 0 10px; }
+        .setting-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 10px; border-bottom: 1px solid #f9f9f9;
+        }
+        .setting-info { flex: 1; padding-right: 15px; }
+        .setting-title { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 4px; }
+        .setting-desc { font-size: 12px; color: #999; line-height: 1.4; }
+
+        /* 토글 스위치 디자인 */
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #e5e5e5; transition: .3s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+            background-color: white; transition: .3s; border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        input:checked + .slider { background-color: #FF7657; }
+        input:checked + .slider:before { transform: translateX(22px); }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <header class="header">
+        <a href="javascript:history.back()" class="back-btn"><i class="fa-solid fa-chevron-left"></i></a>
+        <h1>알림 설정</h1>
+    </header>
+
+    <div class="wishlist-summary">
+        <div class="summary-text">
+            현재 마이프렌드님이 찜한 프로그램 중<br>
+            마감이 임박한 프로그램은 <strong>{{ deadline_imminent_count }}개</strong> 입니다.
+        </div>
+        <div class="summary-count">총 {{ wishlist_count }}개 찜함</div>
+    </div>
+
+    <main class="setting-list">
+        <div class="setting-item">
+            <div class="setting-info">
+                <div class="setting-title">찜한 프로그램 마감일 알림</div>
+                <div class="setting-desc">나의 찜 목록(Wishlist)에 들어있는 문화/예술 프로그램의 마감 D-7이 다가오면 즉시 푸시 알림을 보냅니다.</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="wishlistAlert" {% if setting.wishlist_deadline_alert %}checked{% endif %} onchange="toggleAlert('wishlist_deadline', this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-item">
+            <div class="setting-info">
+                <div class="setting-title">맞춤형 새로운 프로그램 알림</div>
+                <div class="setting-desc">설정하신 자녀 연령대 및 예술 성장 로드맵 단계에 꼭 맞는 새로운 프로그램이 추가되면 알려드립니다.</div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="newProgramAlert" {% if setting.new_program_alert %}checked{% endif %} onchange="toggleAlert('new_program', this.checked)">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </main>
+</div>
+
+<script>
+function toggleAlert(alertType, isActive) {
+    fetch("{% url 'toggle_notification_api' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({
+            'alert_type': alertType,
+            'is_active': isActive
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data.success) {
+            alert("알림 설정 상태 저장에 실패했습니다.");
+        }
+    })
+    .catch(error => {
+        console.error("통신 에러:", error);
+    });
+}
+</script>
+
+</body>
+</html>

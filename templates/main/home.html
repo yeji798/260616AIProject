@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>빈센트 반 지우</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    
+    <style>
+        /* [기본 스타일 및 리셋] */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', sans-serif;
+        }
+        body {
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .phone-container {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background-color: #ffffff;
+            position: relative;
+            padding-bottom: 80px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            overflow-x: hidden;
+        }
+
+        /* [1. 상단 헤더 영역] */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 16px;
+        }
+        .logo-area h1 {
+            font-size: 20px;
+            color: #333;
+            font-weight: 800;
+        }
+        .logo-area p {
+            font-size: 12px;
+            color: #FF7657; /* 브랜드 컬러 포인트 */
+            font-weight: 500;
+        }
+        .logo-link { text-decoration: none; color: inherit; cursor: pointer; }
+        .logo-link:active { opacity: 0.7; }
+
+        /* [2. 메인 추천 배너 - 추천 프로그램 역할 대체] */
+        .main-banner {
+            background: linear-gradient(135deg, #FFF2D4 0%, #FFE5A5 100%);
+            margin: 0 16px 24px 16px;
+            padding: 24px;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 8px 16px rgba(255, 118, 87, 0.1);
+        }
+        .banner-tag {
+            display: inline-block;
+            font-size: 11px;
+            background: #FF7657;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .banner-title {
+            font-size: 19px;
+            font-weight: bold;
+            line-height: 1.4;
+            color: #333;
+        }
+        .banner-subtitle {
+            font-size: 13px;
+            color: #775F41;
+            margin-top: 6px;
+            margin-bottom: 16px;
+        }
+        .btn-more {
+            background-color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #FF7657;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        /* [3. 카테고리 메뉴] */
+        .category-container {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            margin-bottom: 32px;
+        }
+        .category-item { text-align: center; font-size: 12px; font-weight: 600; color: #555; }
+        .category-icon {
+            width: 54px; height: 54px;
+            border-radius: 18px; /* 부드러운 사각형 */
+            margin-bottom: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            transition: transform 0.2s;
+        }
+        .category-icon:active { transform: scale(0.9); }
+        .icon-exhibit { background-color: #FFEAEA; color: #FF7657; }
+        .icon-edu { background-color: #FFF4E0; color: #FFA800; }
+        .icon-exp { background-color: #E8F5E9; color: #4CAF50; }
+        .icon-contest { background-color: #EDE7F6; color: #673AB7; }
+
+        /* [4. 지우의 예술 성장 로드맵 - 신규 구현 섹션] */
+        .roadmap-section {
+            padding: 0 16px;
+            margin-bottom: 30px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .section-header h2 { font-size: 17px; font-weight: bold; color: #333; }
+        .section-header .view-all { font-size: 13px; color: #999; text-decoration: none; }
+
+        .roadmap-container {
+            background-color: #FFF9F2; /* 베이지 톤앤매너 */
+            border-radius: 20px;
+            padding: 24px 10px;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        /* 로드맵 중앙 연결선 */
+        .roadmap-line {
+            position: absolute;
+            top: 45px; /* 아이콘 중앙 위치 */
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: #EEDCC8;
+            z-index: 1;
+        }
+        .roadmap-item {
+            position: relative;
+            z-index: 2;
+            width: 18%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .roadmap-step {
+            width: 42px;
+            height: 42px;
+            background: #fff;
+            border: 2px solid #EEDCC8;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+        /* 완료된 단계 스타일 */
+        .roadmap-item.completed .roadmap-step {
+            border-color: #FF7657;
+            background-color: #FF7657;
+            color: #fff;
+        }
+        /* 현재 진행 단계 스타일 */
+        .roadmap-item.active .roadmap-step {
+            border-color: #FF7657;
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(255, 118, 87, 0.2);
+        }
+        .roadmap-item span {
+            font-size: 10px;
+            font-weight: 600;
+            color: #888;
+            line-height: 1.2;
+            word-break: keep-all;
+        }
+        .roadmap-item.completed span, .roadmap-item.active span {
+            color: #333;
+        }
+
+        /* [5. 하단 네비게이션] */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 420px;
+            height: 65px;
+            background-color: #ffffff;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .nav-item { text-align: center; font-size: 11px; color: #BBB; text-decoration: none; flex: 1; }
+        .nav-item.active { color: #FF7657; font-weight: bold; }
+        .nav-icon { font-size: 22px; margin-bottom: 3px; }
+
+        /* 💡 메인 추천 섹션 베이스 */
+        /* -----------------------------------------
+        [공통] 메인 배너 아우터 컨테이너
+        ----------------------------------------- */
+        .main-banner-container {
+            background-color: #FFF9E9; /* 모크업 감성 미색 배경 */
+            border-radius: 24px;
+            margin: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(220, 210, 190, 0.25);
+        }
+
+        /* -----------------------------------------
+        [분기 1] 추천 카드가 '있을 때' 전용 CSS 스타일
+        ----------------------------------------- */
+        .slider-wrapper {
+            position: relative;
+            width: 100%;
+            height: 240px; /* 슬라이더 고정 높이 */
+        }
+
+        .slider-track-container {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .slider-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .recommended-card {
+            flex: 0 0 100%;
+            max-width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            padding: 24px 32px;
+        }
+
+        .card-content-left {
+            flex: 0 0 60%; 
+            max-width: 60%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card-tag-text {
+            font-size: 13px;
+            color: #8E8276; 
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .card-main-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #2D2A26; 
+            line-height: 1.4;
+            margin-bottom: 6px;
+            word-break: keep-all;
+        }
+
+        .card-sub-category {
+            font-size: 13px;
+            color: #A3978B;
+            margin-bottom: 16px;
+        }
+
+        /* 우측 이미지 컨테이너 (텍스트 구역 절대 침범 불가) */
+        .card-image-container-right {
+            flex: 0 0 40%;
+            max-width: 40%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-poster-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* 이미지 비율 자동 맞춤 */
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        /* 화살표 및 인디케이터 */
+        .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: rgba(92, 82, 69, 0.25); 
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 10;
+            padding: 10px;
+        }
+        .slider-arrow:hover { color: rgba(92, 82, 69, 0.7); }
+        .slider-arrow.left { left: 4px; }
+        .slider-arrow.right { right: 4px; }
+
+        .slider-counter-badge {
+            position: absolute;
+            right: 16px;
+            bottom: 16px;
+            background-color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #6E655A;
+            z-index: 3;
+        }
+
+        .slider-dots-container {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding-bottom: 14px;
+            background-color: #FFF9E9;
+        }
+        .slider-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #E5DEC9;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        .slider-dot.active {
+            width: 16px; 
+            background-color: #D4A359; 
+            border-radius: 4px;
+        }
+
+        /* -----------------------------------------
+        [분기 2] 추천 카드가 '없을 때' 전용 CSS 스타일 (독립 완료)
+        ----------------------------------------- */
+        .empty-banner-wrapper {
+            width: 100%;
+            height: 240px; /* 카드가 있을 때와 동일하게 240px 보장 */
+            box-sizing: border-box;
+            padding: 24px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* 문구는 위로, 버튼은 아래로 정렬하여 균형감 생성 */
+            align-items: flex-start;
+        }
+
+        .empty-content-top {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 모크업에 추가된 예쁜 다홍색 오늘의 추천 배지 태그 */
+        .banner-orange-tag {
+            background-color: #FF6F61;
+            color: white;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            width: fit-content;
+            margin-bottom: 12px;
+        }
+
+        .empty-main-title {
+            font-size: 20px; /* 슬라이더 제목 크기와 균형 일치 */
+            font-weight: 800;
+            color: #2D2A26;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .empty-sub-text {
+            font-size: 13px;
+            color: #A3978B;
+            line-height: 1.4;
+        }
+
+        /* -----------------------------------------
+        [공통 디자인 재활용] 모크업 감성 버튼 스타일
+        ----------------------------------------- */
+        .btn-detail-beige {
+            background-color: #FCE8B3; 
+            border: none;
+            color: #5C5245;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            transition: background 0.2s;
+        }
+        .btn-detail-beige:hover {
+            background-color: #FAD785;
+        }
+
+        /* 💡 [추가] 이미지가 없는 추천 카드일 때의 와이드 스타일 */
+        .recommended-card.no-image-card {
+            justify-content: flex-start;
+            padding: 24px 40px; /* 이미지가 없으므로 좌우 여백을 더 여유롭고 안정감 있게 조정 */
+        }
+
+        /* 💡 [추가] 이미지 영역이 빠진 후 100% 전체 너비를 다 쓰는 텍스트 컨테이너 */
+        .card-content-full {
+            flex: 0 0 100%; 
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-sizing: border-box;
+            padding-right: 20px; /* 우측 카운터 배지(1/1)와 화살표가 배치될 최소 여백 사수 */
+        }
+
+        /* 기존 가려짐 방지용 최대 2줄 제한 로직을 와이드 버전에도 똑같이 매핑 */
+        .card-content-full .card-main-title {
+            font-size: 19px; /* 와이드 카드는 가독성을 위해 타이틀을 살짝 더 시원하게 키웠습니다 */
+            font-weight: 800;
+            color: #2D2A26;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            word-break: keep-all;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <header class="header">
+        <a href="/" class="logo-link">
+            <div class="logo-area">
+                <h1>빈센트 반 지우 🎨</h1>
+                <p>지우의 예술 여정을 응원해요!</p>
+            </div>
+        </a>
+        <a href="{% url 'search' %}" style="text-decoration: none;">
+            <div style="font-size: 20px;">🔍</div>
+        </a>
+    </header>
+
+    <section class="main-banner-container">
+        {% if recommended_programs %}
+            <div class="slider-wrapper">
+                
+                <button class="slider-arrow left" id="slidePrev">&#10094;</button>
+                
+                <div class="slider-track-container">
+                    <div class="slider-track" id="sliderTrack">
+                        {% for program in recommended_programs %}
+                            
+                            <div class="recommended-card {% if not program.image %}no-image-card{% endif %}">
+                                
+                                {% if program.image %}
+                                    <div class="card-content-left">
+                                        <div class="card-tag-text">{{ user_profile.child_name }}에게 추천해요!</div>
+                                        <div class="card-main-title">{{ program.title }}</div>
+                                        <div class="card-sub-category">{{ program.get_category_display }} 클래스</div>
+                                        
+                                        <a href="{% url 'program_detail' program.id %}" style="text-decoration: none;">
+                                            <button class="btn-detail-beige">
+                                                자세히 보기 &nbsp;&rsaquo;
+                                            </button>
+                                        </a>
+                                    </div>
+                                    
+                                    <div class="card-image-container-right">
+                                        <img src="{{ program.image.url }}" class="card-poster-img" alt="{{ program.title }}">
+                                    </div>
+
+                                {% else %}
+                                    <div class="card-content-full">
+                                        <div class="card-tag-text">{{ user_profile.child_name }}에게 추천해요!</div>
+                                        <div class="card-main-title">{{ program.title }}</div>
+                                        <div class="card-sub-category">{{ program.get_category_display }} 클래스</div>
+                                        
+                                        <a href="{% url 'program_detail' program.id %}" style="text-decoration: none;">
+                                            <button class="btn-detail-beige">
+                                                자세히 보기 &nbsp;&rsaquo;
+                                            </button>
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <button class="slider-arrow right" id="slideNext">&#10095;</button>
+                
+                <div class="slider-counter-badge" id="sliderCounter">1/1</div>
+                
+            </div>
+            
+            <div class="slider-dots-container" id="sliderDots"></div>
+            
+        {% else %}
+            <div class="empty-banner-wrapper">
+                
+                <div class="empty-content-top">
+                    <div class="banner-orange-tag">오늘의 추천</div>
+                    <div class="empty-main-title">
+                        새로운 추천 예술 여정을 준비 중입니다 🎨
+                    </div>
+                    <div class="empty-sub-text">
+                        {{ user_profile.child_name }}의 다음 성장을 위한 맞춤 프로그램을 발굴하고 있어요.
+                    </div>
+                </div>
+                
+                <a href="{% url 'category_list' %}?category=exhibit" style="text-decoration: none;">
+                    <button class="btn-detail-beige">
+                        다른 프로그램 보기 &nbsp;&rsaquo;
+                    </button>
+                </a>
+                
+            </div>
+        {% endif %}
+    </section>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const track = document.getElementById("sliderTrack");
+            const prevBtn = document.getElementById("slidePrev");
+            const nextBtn = document.getElementById("slideNext");
+            const counter = document.getElementById("sliderCounter");
+            const dotsContainer = document.getElementById("sliderDots");
+            
+            if (!track || !prevBtn || !nextBtn || !counter || !dotsContainer) return;
+            
+            const cards = track.querySelectorAll(".recommended-card");
+            const totalCards = cards.length;
+            if (totalCards === 0) return;
+
+            let currentIndex = 0;
+            
+            for (let i = 0; i < totalCards; i++) {
+                const dot = document.createElement("div");
+                dot.classList.add("slider-dot");
+                if (i === 0) dot.classList.add("active");
+                dotsContainer.appendChild(dot);
+            }
+            
+            const dots = dotsContainer.querySelectorAll(".slider-dot");
+            
+            function updateSlider() {
+                track.style.transform = `translateX(-${currentIndex * 100}%)`;
+                counter.textContent = `${currentIndex + 1}/${totalCards}`;
+                
+                dots.forEach((dot, idx) => {
+                    if (idx === currentIndex) {
+                        dot.classList.add("active");
+                    } else {
+                        dot.classList.remove("active");
+                    }
+                });
+                
+                prevBtn.style.visibility = currentIndex === 0 ? "hidden" : "visible";
+                nextBtn.style.visibility = currentIndex === totalCards - 1 ? "hidden" : "visible";
+            }
+            
+            nextBtn.addEventListener("click", function() {
+                if (currentIndex < totalCards - 1) { currentIndex++; updateSlider(); }
+            });
+            
+            prevBtn.addEventListener("click", function() {
+                if (currentIndex > 0) { currentIndex--; updateSlider(); }
+            });
+            
+            updateSlider();
+        });
+    </script>
+
+    <nav class="category-container">
+        <a href="{% url 'category_list' %}?category=exhibit" class="logo-link">
+            <div class="category-item">
+                <div class="category-icon icon-exhibit">🖼️</div>
+                <span>전시</span>
+            </div>
+        </a>
+        <a href="{% url 'category_list' %}?category=education" class="logo-link">
+            <div class="category-item">
+                <div class="category-icon icon-edu">📚</div>
+                <span>교육</span>
+            </div>
+        </a>
+        <a href="{% url 'category_list' %}?category=experience" class="logo-link">
+            <div class="category-item">
+                <div class="category-icon icon-exp">🎨</div>
+                <span>체험</span>
+            </div>
+        </a>
+        <a href="{% url 'category_list' %}?category=contest" class="logo-link">
+            <div class="category-item">
+                <div class="category-icon icon-contest">🏆</div>
+                <span>공모전</span>
+            </div>
+        </a>
+    </nav>
+
+    <section class="roadmap-section">
+        <div class="section-header">
+            <h2>지우의 예술 성장 로드맵</h2>
+            <a href="{% url 'roadmap' %}" class="view-all">전체보기 &gt;</a>
+        </div>
+        
+        <div class="roadmap-container">
+            <div class="roadmap-line"></div>
+            
+            <div class="roadmap-item {% if user_profile.roadmap_stage > 1 %}completed{% elif user_profile.roadmap_stage == 1 %}active{% endif %}">
+                <div class="roadmap-step">🖼️</div>
+                <span>전시 관람</span>
+            </div>
+            
+            <div class="roadmap-item {% if user_profile.roadmap_stage > 2 %}completed{% elif user_profile.roadmap_stage == 2 %}active{% endif %}">
+                <div class="roadmap-step">📚</div>
+                <span>이론 학습</span>
+            </div>
+            
+            <div class="roadmap-item {% if user_profile.roadmap_stage > 3 %}completed{% elif user_profile.roadmap_stage == 3 %}active{% endif %}">
+                <div class="roadmap-step">🎨</div>
+                <span>체험 활동</span>
+            </div>
+            
+            <div class="roadmap-item {% if user_profile.roadmap_stage > 4 %}completed{% elif user_profile.roadmap_stage == 4 %}active{% endif %}">
+                <div class="roadmap-step">🏆</div>
+                <span>공모전 도전</span>
+            </div>
+            
+            <div class="roadmap-item {% if user_profile.roadmap_stage == 5 %}active{% endif %}">
+                <div class="roadmap-step">⭐</div>
+                <span>심화 프로젝트</span>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bottom-nav">
+        <a href="/" class="nav-item active">
+            <div class="nav-icon">🏠</div>
+            <div>홈</div>
+        </a>
+        <a href="{% url 'search' %}" class="nav-item active">
+            <div class="nav-icon">🔍</div>
+            <div>검색</div>
+        </a>
+        <a href="{% url 'roadmap' %}" class="nav-item active">
+            <div class="nav-icon">📈</div>
+            <div>성장 로드맵</div>
+        </a>
+        <a href="{% url 'mypage' %}" class="nav-item active">
+            <div class="nav-icon">👤</div>
+            <div>마이페이지</div>
+        </a>
+    </footer>
+</div>
+
+</body>
+</html>

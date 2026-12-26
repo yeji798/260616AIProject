@@ -1,0 +1,408 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>예술 성장 로드맵</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* [home.html과 100% 동일한 기본 스타일 및 리셋] */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', sans-serif;
+        }
+        body {
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: center;
+        }
+        
+        /* [home.html과 화면 크기 완벽 통일 + 스크롤 방지 패치] */
+        .phone-container {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background-color: #ffffff;
+            position: relative;
+            padding: 20px 16px 85px 16px; /* 💡 하단 패딩을 줄여 전체 컨텐츠를 위로 밀착 */
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            overflow-x: hidden;
+        }
+
+        /* [1. 상단 헤더 영역] */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0 24px 0;
+        }
+        .header h1 {
+            font-size: 20px;
+            color: #333;
+            font-weight: 800;
+        }
+        .btn-back {
+            text-decoration: none;
+            color: #666;
+            font-size: 20px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-back:active { opacity: 0.5; }
+
+        /* [2. 상단 요약 배너] */
+        .roadmap-welcome-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 32px;
+        }
+        .roadmap-welcome-area h2 {
+            font-size: 19px;
+            font-weight: bold;
+            line-height: 1.4;
+            color: #333;
+        }
+        .roadmap-welcome-area h2 span {
+            color: #555;
+            font-weight: 600;
+            font-size: 17px;
+        }
+        .profile-emoji {
+            width: 64px;
+            height: 64px;
+            background-color: #EADCC9;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+        }
+
+        /* [3. 세로 타임라인 영역] */
+        .timeline-section {
+            position: relative;
+            padding-left: 8px;
+            margin-bottom: 12px; /* 💡 마진을 줄여 설정 창이 위로 바짝 붙게 수정 */
+        }
+        
+        .timeline-dashed-line {
+            position: absolute;
+            left: 35px;
+            top: 20px;
+            bottom: 20px;
+            width: 2px;
+            border-left: 2px dashed #EEDCC8;
+            z-index: 1;
+        }
+
+        .timeline-card {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 8px 0;
+        }
+
+        /* 현재 진행중인 활성화 단계 카드 */
+        .timeline-card.active-step {
+            background-color: #FFF9F2; 
+            border: 1px solid #FFEBAA;
+            border-radius: 20px;
+            padding: 16px 12px;
+            margin-left: -12px;
+            margin-right: -4px;
+            box-shadow: 0 6px 12px rgba(255, 118, 87, 0.04);
+        }
+
+        .step-icon {
+            width: 54px;
+            height: 54px;
+            background-color: #ffffff;
+            border: 2px solid #EEDCC8;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            flex-shrink: 0;
+        }
+
+        .timeline-card.completed .step-icon {
+            border-color: #FF7657;
+            background-color: #FF7657;
+            color: #ffffff;
+        }
+
+        .timeline-card.active-step .step-icon {
+            border-color: #FF7657;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(255, 118, 87, 0.15);
+        }
+
+        .timeline-card.locked { opacity: 0.55; }
+        .timeline-card.deep-locked { opacity: 0.35; }
+
+        .step-info {
+            margin-left: 16px;
+            flex-grow: 1;
+        }
+        .step-info h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #333;
+        }
+        .timeline-card.active-step .step-info h3 {
+            color: #FF7657;
+        }
+        .step-info p {
+            font-size: 12px;
+            color: #777;
+            margin-top: 3px;
+        }
+        .timeline-card.active-step .step-info p {
+            color: #66523A;
+        }
+        .step-meta {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 4px;
+            display: block;
+        }
+        .step-meta.status-tag {
+            color: #FF7657;
+            font-weight: bold;
+        }
+
+        .check-badge {
+            width: 22px;
+            height: 22px;
+            background-color: #FF7657;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 10px;
+            margin-left: 8px;
+        }
+
+        /* 💡 [크기 다이어트 완료] 한눈에 쏙 들어오는 미니 가로 설정 박스 */
+        .roadmap-mini-box {
+            background-color: #FAF9F7; /* 은은한 크림 베이지 톤으로 변경하여 자연스럽게 매칭 */
+            border: 1px solid #EEDCC8;
+            border-radius: 14px;
+            padding: 10px 12px; /* 패딩 최소화 */
+            margin-bottom: 10px; /* 네비게이션 바와의 간격 최소화 */
+        }
+        .roadmap-mini-box label {
+            display: block; 
+            font-size: 11px; /* 텍스트 살짝 축소 */
+            font-weight: 800; 
+            color: #776551; 
+            margin-bottom: 6px;
+        }
+        .form-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .select-stage {
+            flex: 1;
+            height: 36px; /* 인풋 창 높이 다이어트 (42px -> 36px) */
+            padding: 0 10px; 
+            font-size: 12px; 
+            font-weight: 600; 
+            border: 1px solid #E5D5C5; 
+            background-color: #ffffff; 
+            border-radius: 8px; 
+            outline: none; 
+            color: #333;
+        }
+        .btn-mini-submit {
+            width: 54px; /* 버튼 가로폭 축소 (70px -> 54px) */
+            height: 36px; /* 버튼 높이 축소 (42px -> 36px) */
+            background-color: #FF7657;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-mini-submit:active {
+            background-color: #e56548;
+        }
+
+        /* [4. 하단 네비게이션 영역] */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 420px;
+            height: 65px;
+            background-color: #ffffff;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+            padding-bottom: env(safe-area-inset-bottom);
+            margin-left: -16px;
+        }
+        .nav-item { 
+            text-align: center; 
+            font-size: 11px; 
+            color: #BBB; 
+            text-decoration: none; 
+            flex: 1; 
+        }
+        .nav-item.active { 
+            color: #FF7657; 
+            font-weight: bold; 
+        }
+        .nav-icon { 
+            font-size: 22px; 
+            margin-bottom: 3px; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    
+    <header class="header">
+        <a href="/" class="btn-back">
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
+        <h1>예술 성장 로드맵</h1>
+        <div style="width: 20px;"></div>
+    </header>
+
+    <div class="roadmap-welcome-area">
+        <h2>
+            지우는 고흐를 향해<br>
+            <span>한 걸음씩 나아가고 있어요!</span>
+        </h2>
+        <div class="profile-emoji">🎨</div>
+    </div>
+
+    <section class="timeline-section">
+        <div class="timeline-dashed-line"></div>
+        
+        <div class="timeline-card {% if user_profile.roadmap_stage == 1 %}active-step{% elif user_profile.roadmap_stage > 1 %}completed{% else %}locked{% endif %}">
+            <div class="step-icon">🖼️</div>
+            <div class="step-info">
+                <h3>전시 관람</h3>
+                <p>명화 전시를 보며 영감을 얻어요</p>
+                {% if user_profile.roadmap_stage == 1 %}<span class="step-meta status-tag">현재 단계</span>{% elif user_profile.roadmap_stage > 1 %}<span class="step-meta">미션 완료 ✨</span>{% endif %}
+            </div>
+            {% if user_profile.roadmap_stage > 1 %}
+            <div class="check-badge"><i class="fa-solid fa-check"></i></div>
+            {% endif %}
+        </div>
+        
+        <div class="timeline-card {% if user_profile.roadmap_stage == 2 %}active-step{% elif user_profile.roadmap_stage > 2 %}completed{% else %}locked{% endif %}">
+            <div class="step-icon">📚</div>
+            <div class="step-info">
+                <h3>이론 학습</h3>
+                <p>유화 기초 이론을 배워요</p>
+                {% if user_profile.roadmap_stage == 2 %}<span class="step-meta status-tag">현재 단계</span>{% elif user_profile.roadmap_stage > 2 %}<span class="step-meta">미션 완료 ✨</span>{% endif %}
+            </div>
+            {% if user_profile.roadmap_stage > 2 %}
+            <div class="check-badge"><i class="fa-solid fa-check"></i></div>
+            {% endif %}
+        </div>
+        
+        <div class="timeline-card {% if user_profile.roadmap_stage == 3 %}active-step{% elif user_profile.roadmap_stage > 3 %}completed{% elif user_profile.roadmap_stage < 3 %}locked{% endif %}">
+            <div class="step-icon">🎨</div>
+            <div class="step-info">
+                <h3>체험 활동</h3>
+                <p>직접 그려보며 표현력을 키워요</p>
+                {% if user_profile.roadmap_stage == 3 %}<span class="step-meta status-tag">현재 단계</span>{% elif user_profile.roadmap_stage > 3 %}<span class="step-meta">미션 완료 ✨</span>{% endif %}
+            </div>
+            {% if user_profile.roadmap_stage > 3 %}
+            <div class="check-badge"><i class="fa-solid fa-check"></i></div>
+            {% endif %}
+        </div>
+        
+        <div class="timeline-card {% if user_profile.roadmap_stage == 4 %}active-step{% elif user_profile.roadmap_stage > 4 %}completed{% elif user_profile.roadmap_stage < 4 %}locked{% endif %}">
+            <div class="step-icon">🏆</div>
+            <div class="step-info">
+                <h3>공모전 도전</h3>
+                <p>작은 공모전부터 도전해요</p>
+                {% if user_profile.roadmap_stage == 4 %}<span class="step-meta status-tag">현재 단계</span>{% elif user_profile.roadmap_stage > 4 %}<span class="step-meta">미션 완료 ✨</span>{% endif %}
+            </div>
+            {% if user_profile.roadmap_stage > 4 %}
+            <div class="check-badge"><i class="fa-solid fa-check"></i></div>
+            {% endif %}
+        </div>
+        
+        <div class="timeline-card {% if user_profile.roadmap_stage == 5 %}active-step{% else %}deep-locked{% endif %}">
+            <div class="step-icon">⭐</div>
+            <div class="step-info">
+                <h3>심화 프로젝트</h3>
+                <p>나만의 작품을 완성해요</p>
+                {% if user_profile.roadmap_stage == 5 %}<span class="step-meta status-tag">현재 단계</span>{% else %}<span class="step-meta">최종 목표</span>{% endif %}
+            </div>
+        </div>
+    </section>
+
+    <div class="roadmap-mini-box">
+        <label>🎨 현재 자녀의 예술 성장 단계 설정</label>
+        <form method="POST" action="{% url 'update_roadmap' %}">
+            {% csrf_token %}
+            <div class="form-row">
+                <select name="roadmap_stage" class="select-stage">
+                    {% if roadmap_choices %}
+                        {% for value, label in roadmap_choices %}
+                            <option value="{{ value }}" {% if user_profile.roadmap_stage == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="1" {% if user_profile.roadmap_stage == 1 %}selected{% endif %}>1단계: 전시 관람</option>
+                        <option value="2" {% if user_profile.roadmap_stage == 2 %}selected{% endif %}>2단계: 이론 학습</option>
+                        <option value="3" {% if user_profile.roadmap_stage == 3 %}selected{% endif %}>3단계: 체험 활동</option>
+                        <option value="4" {% if user_profile.roadmap_stage == 4 %}selected{% endif %}>4단계: 공모전 도전</option>
+                        <option value="5" {% if user_profile.roadmap_stage == 5 %}selected{% endif %}>5단계: 심화 프로젝트</option>
+                    {% endif %}
+                </select>
+                <button type="submit" class="btn-mini-submit">변경</button>
+            </div>
+        </form>
+    </div>
+
+    <footer class="bottom-nav">
+        <a href="/" class="nav-item active">
+            <div class="nav-icon">🏠</div>
+            <div>홈</div>
+        </a>
+        <a href="{% url 'search' %}" class="nav-item active">
+            <div class="nav-icon">🔍</div>
+            <div>검색</div>
+        </a>
+        <a href="{% url 'roadmap' %}" class="nav-item active">
+            <div class="nav-icon">📈</div>
+            <div>성장 로드맵</div>
+        </a>
+        <a href="{% url 'mypage' %}" class="nav-item active">
+            <div class="nav-icon">👤</div>
+            <div>마이페이지</div>
+        </a>
+    </footer>
+
+</div>
+
+</body>
+</html>

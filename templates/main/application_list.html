@@ -1,0 +1,182 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>포트폴리오</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; }
+        body { background-color: #f9f9f9; display: flex; justify-content: center; }
+        
+        .phone-container {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background-color: #ffffff;
+            position: relative;
+            padding-bottom: 30px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 20px 16px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .back-btn { font-size: 18px; color: #333; text-decoration: none; position: absolute; left: 16px; }
+        .header h1 { font-size: 18px; font-weight: 800; color: #111; width: 100%; text-align: center; }
+
+        .list-container { padding: 20px; }
+        
+        /* 💡 카드 클릭이 가능하도록 cursor 및 가상 링크용 스타일 지정 */
+        .app-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: #fff;
+            border: 1px solid #f0f0f0;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            text-decoration: none; /* 링크 밑줄 제거 */
+            color: inherit;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s, opacity 0.3s, scale 0.3s; /* 💡 애니메이션 속성 추가 */
+        }
+        .app-card:active {
+            transform: scale(0.99);
+            border-color: #e0e0e0;
+        }
+
+        .app-img { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; background: #f0f0f0; flex-shrink: 0; }
+        .app-info { flex: 1; min-width: 0; } /* 글자 말줄임 처리를 위한 min-width */
+        
+        .app-status {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            margin-bottom: 6px;
+        }
+        /* 상태별 라벨 색상 선언 */
+        .status-pending { background-color: #E6F4EA; color: #137333; }
+        .status-approved { background-color: #E8F0FE; color: #1A73E8; }
+        .status-canceled { background-color: #FCE8E6; color: #C5221F; }
+        .status-completed { background-color: #F1F3F4; color: #5F6368; }
+
+        .app-title { font-size: 15px; font-weight: 700; color: #222; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .app-date { font-size: 12px; color: #888; }
+        
+        /* 💡 우측 취소 버튼 스타일 */
+        .cancel-btn {
+            padding: 6px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #fff;
+            color: #666;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .cancel-btn:hover {
+            background-color: #fafafa;
+            border-color: #ccc;
+            color: #333;
+        }
+
+        .empty-message { text-align: center; color: #999; padding: 6px 0; font-size: 14px; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <header class="header">
+        <a href="{% url 'mypage' %}" class="back-btn"><i class="fa-solid fa-chevron-left"></i></a>
+        <h1>포트폴리오</h1>
+    </header>
+
+    <main class="list-container" id="listContainer">
+        {% for app in applications %}
+            <a href="{% url 'program_detail' app.program.id %}" class="app-card" id="appCard-{{ app.id }}">
+                
+                {% if app.program.image %}
+                    <img src="{{ app.program.image.url }}" class="app-img">
+                {% else %}
+                    <img src="{% static 'etc.png' %}" class="app-img">
+                {% endif %}
+                
+                <div class="app-info">
+                    <span class="app-status 
+                        {% if app.status == 'pending' %}status-pending
+                        {% elif app.status == 'approved' %}status-approved
+                        {% elif app.status == 'canceled' %}status-canceled
+                        {% else %}status-completed{% endif %}" id="statusBadge-{{ app.id }}">
+                        {{ app.get_status_display }}
+                    </span>
+                    <h2 class="app-title">{{ app.program.title }}</h2>
+                    <p class="app-date">신청일: {{ app.applied_at|date:"Y.m.d" }}</p>
+                </div>
+                
+                <div class="action-box">
+                    {% if app.status == 'pending' %}
+                        <button type="button" class="cancel-btn" id="cancelBtn-{{ app.id }}" onclick="cancelApplication(event, '{{ app.id }}')">취소</button>
+                    {% endif %}
+                </div>
+            </a>
+        {% empty %}
+            <p class="empty-message">아직 담은 프로그램이 없습니다. 🎨</p>
+        {% endfor %}
+    </main>
+</div>
+
+<script>
+function cancelApplication(event, appId) {
+    // 💡 중요: 취소 버튼 클릭 시 카드 전체 링크(상세페이지 이동)가 발동하지 않도록 방지
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (confirm("정말로 이 프로그램을 포트폴리오에서 제거하시겠습니까?")) {
+        fetch(`/mypage/applications/${appId}/cancel/`, {
+            method: 'GET',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert("포트폴리오에서 제거되었습니다.");
+                
+                // 💡 상태 변경 대신 카드 블록 자체를 찾아서 화면에서 완전히 제거
+                const card = document.getElementById(`appCard-${appId}`);
+                if (card) {
+                    // 자연스럽게 사라지도록 스타일을 준 후 제거합니다.
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.8)';
+                    
+                    setTimeout(() => {
+                        card.remove();
+                        
+                        // 목록에 남은 신청 카드가 하나도 없다면 비어있음 안내 텍스트 노출
+                        const container = document.getElementById('listContainer');
+                        if (container.querySelectorAll('.app-card').length === 0) {
+                            container.innerHTML = '<p class="empty-message">아직 담은 프로그램이 없습니다. 🎨</p>';
+                        }
+                    }, 300); // 0.3초 애니메이션 뒤 완전 제거
+                }
+            } else {
+                alert(data.message || "오류가 발생했습니다.");
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+    <li>
+        <a href="import-excel/" class="addlink">📊 엑셀 일괄 등록</a>
+    </li>
+    
+    <li>
+        <a href="fetch-api/" class="addlink" style="background-color: #417690;">🔄 공공 API 미술 데이터 수집</a>
+    </li>
+    
+    {{ block.super }}
+{% endblock %}
